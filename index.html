@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Antaris Check-in — Operator &amp; Installer Guide</title>
+<meta name="description" content="Install, configure, use, and troubleshoot the Antaris Check-in application, including StarTech ICUSB2321X scanner driver setup.">
+
+<style>
+  :root{
+    --navy:#152635; --navy-2:#1d3346; --blue:#84aed8; --blue-deep:#3f6f9f;
+    --bg:#f5f7fa; --surface:#ffffff; --ink:#1b2a38; --muted:#5a6b7a;
+    --border:#dce3ea; --code-bg:#eef2f7; --code-ink:#243748;
+    --ok:#1e7a46; --ok-bg:#e7f4ec; --warn:#8a5a07; --warn-bg:#fbf1de; --bad:#b3261e; --bad-bg:#fbe9e7;
+    --sb:268px;
+    --font:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Code","Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+       font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+
+  /* ---- sidebar ---- */
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb);background:var(--navy);
+           color:#cdd8e3;display:flex;flex-direction:column;overflow-y:auto;z-index:20}
+  .brand{padding:22px 22px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand .mark{font-size:20px;font-weight:700;letter-spacing:.14em;color:#fff;text-transform:uppercase}
+  .brand .mark span{color:var(--blue)}
+  .brand .sub{margin-top:3px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8aa0b4}
+  nav.toc{padding:14px 12px 28px}
+  nav.toc a{display:block;padding:8px 12px;margin:1px 0;border-radius:7px;color:#b9c7d4;
+            text-decoration:none;font-size:14.5px;border-left:3px solid transparent}
+  nav.toc a .n{display:inline-block;width:1.4em;color:#6f879b;font-variant-numeric:tabular-nums}
+  nav.toc a:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav.toc a.active{background:rgba(132,174,216,.16);color:#fff;border-left-color:var(--blue)}
+  nav.toc a.active .n{color:var(--blue)}
+
+  /* ---- main ---- */
+  main{margin-left:var(--sb);padding:0}
+  .wrap{max-width:792px;margin:0 auto;padding:0 32px 96px}
+  .topbar{position:sticky;top:0;background:linear-gradient(180deg,var(--navy),var(--navy-2));
+          color:#fff;margin:0 -32px 36px;padding:30px 32px 26px;z-index:10}
+  .topbar h1{margin:0;font-size:26px;letter-spacing:-.01em}
+  .topbar p{margin:8px 0 0;color:#aebfce;max-width:60ch}
+
+  section{padding-top:28px;scroll-margin-top:12px}
+  section + section{border-top:1px solid var(--border);margin-top:36px}
+  h2{font-size:23px;letter-spacing:-.01em;margin:.2em 0 .5em;text-wrap:balance;color:var(--navy)}
+  h3{font-size:17px;margin:1.6em 0 .4em;color:var(--navy)}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-deep);margin:0 0 2px}
+  p,li{max-width:68ch}
+  a{color:var(--blue-deep);text-decoration:none;border-bottom:1px solid rgba(63,111,159,.35)}
+  a:hover{border-bottom-color:var(--blue-deep)}
+  strong{color:#10202e}
+  ul,ol{padding-left:1.3em}
+  li{margin:.28em 0}
+  hr{border:0;border-top:1px solid var(--border);margin:28px 0}
+
+  code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);color:var(--code-ink);
+       padding:.12em .42em;border-radius:5px;word-break:break-word}
+  .codeblock{background:var(--code-bg);border:1px solid var(--border);border-radius:9px;
+             padding:13px 15px;overflow-x:auto;margin:14px 0}
+  .codeblock code{background:none;padding:0;font-size:13.5px;line-height:1.55;white-space:pre;color:var(--code-ink)}
+
+  .tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:9px}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:440px}
+  th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--border);vertical-align:top}
+  thead th{background:#eaf0f6;color:var(--navy);font-weight:600;border-bottom:2px solid var(--border)}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even){background:#fafcfe}
+  td code{font-size:.82em}
+
+  .callout{border:1px solid var(--border);border-left:4px solid var(--blue);background:#f3f8fc;
+           border-radius:8px;padding:12px 16px;margin:16px 0}
+  .callout p{margin:.3em 0}
+  .callout .lab{font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-deep)}
+  .callout.warn{border-left-color:#caa24a;background:var(--warn-bg)} .callout.warn .lab{color:var(--warn)}
+  .callout.tip{border-left-color:var(--ok);background:var(--ok-bg)} .callout.tip .lab{color:var(--ok)}
+
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;
+        font-variant-numeric:tabular-nums}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.neu{background:#e7edf3;color:var(--muted)}
+
+  .quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+  .card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface)}
+  .card h4{margin:0 0 4px;font-size:14.5px;color:var(--navy)}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .breaklink{word-break:break-all}
+
+  .mobnav{display:none}
+  @media (max-width:900px){
+    .sidebar{position:static;width:auto;flex-direction:row;align-items:center;gap:8px;
+             overflow-x:auto;border-bottom:2px solid var(--blue)}
+    .brand{border-bottom:0;padding:14px 16px;flex:0 0 auto}
+    nav.toc{display:flex;padding:10px;gap:4px}
+    nav.toc a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:6px 10px}
+    nav.toc a.active{border-left:0;border-bottom-color:var(--blue)}
+    nav.toc a .n{display:none}
+    main{margin-left:0}
+    .topbar{position:static}
+  }
+  @media (max-width:560px){ .quickgrid{grid-template-columns:1fr} }
+</style>
+<style>@media print{.sidebar{display:none}main{margin-left:0}.topbar{position:static}.wrap{max-width:none;padding:0}a{border-bottom:none}.tablewrap,.codeblock,.callout{break-inside:avoid}h2,h3{break-after:avoid}body{font-size:11pt}}</style>
+</head>
+<body>
+
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="mark">Antaris<span>·</span>Check-in</div>
+    <div class="sub">Operator &amp; Installer Guide</div>
+  </div>
+  <nav class="toc" id="toc">
+    <a href="#overview"><span class="n">1</span>Overview</a>
+    <a href="#installation"><span class="n">2</span>Installation</a>
+    <a href="#scanner"><span class="n">3</span>Scanner &amp; Drivers</a>
+    <a href="#configuration"><span class="n">4</span>Configuration</a>
+    <a href="#daily"><span class="n">5</span>Daily Use</a>
+    <a href="#updates"><span class="n">6</span>Updates</a>
+    <a href="#troubleshooting"><span class="n">7</span>Troubleshooting</a>
+    <a href="#admin"><span class="n">8</span>Administration</a>
+  </nav>
+</aside>
+
+<main>
+<div class="wrap">
+  <div class="topbar">
+    <h1>Antaris Check-in</h1>
+    <p>Reads member barcodes from a front-desk scanner and records each as a visit in Antaris — running quietly in the background, surviving internet outages, and updating itself.</p>
+  </div>
+
+  <!-- 1 -->
+  <section id="overview">
+    <p class="eyebrow">Overview</p>
+    <h2>How it works</h2>
+    <p>Antaris Check-in reads member barcodes from a serial 2D barcode scanner at the front desk and records each scan as a <strong>visit check-in</strong> in Antaris. It starts automatically with the PC, keeps working if the internet drops (queuing scans and sending them when the connection returns), and updates itself.</p>
+    <div class="quickgrid">
+      <div class="card"><h4>Background service</h4><p>Does the real work 24/7 — watches the scanner, sends check-ins, retries when offline, and restarts itself if it ever stops. No window needs to be open.</p></div>
+      <div class="card"><h4>Settings &amp; tray app</h4><p>The friendly face — enter credentials, pick the COM port, see live status, and check for updates.</p></div>
+    </div>
+    <h3>Quick start (new front-desk PC)</h3>
+    <ol>
+      <li><a href="#scanner">Install the StarTech adapter driver</a> and plug in the scanner. Note the <strong>COM port number</strong> Windows assigns.</li>
+      <li><a href="#installation">Install Antaris Check-in</a> (run the web installer).</li>
+      <li>Open <strong>Settings</strong>, enter the COM port, Antaris subdomain, location, and password; click <strong>Test Credentials</strong>, then <strong>Save</strong>.</li>
+      <li>Scan a member barcode and confirm the <strong>Last check-in</strong> line shows <span class="pill ok">SUCCESS</span>.</li>
+    </ol>
+    <p>That's it — the service then runs on its own and updates itself going forward.</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="installation">
+    <p class="eyebrow">Installation</p>
+    <h2>Installing the app</h2>
+    <p>Two installers — both install the same application; pick whichever is convenient.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Installer</th><th>File</th><th>Size</th><th>Use when</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Web installer</strong> (recommended)</td><td><code>AntarisCheckin-WebSetup.exe</code> (emailed as <code>.zip</code>)</td><td>~6&nbsp;MB zipped</td><td>Normal installs; the PC has internet during setup.</td></tr>
+        <tr><td><strong>Full installer</strong></td><td><code>AntarisCheckin.msi</code></td><td>~80&nbsp;MB</td><td>No internet during setup, or you prefer one self-contained file.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p class="lab">Do the scanner driver first</p><p>Install the <a href="#scanner">StarTech adapter driver</a> and note the COM port before (or right after) installing the app, so you can enter it during configuration.</p></div>
+    <h3>System requirements</h3>
+    <ul>
+      <li>Windows 10 or 11 (64-bit).</li>
+      <li>Administrator rights to install (it installs a Windows service for all users).</li>
+      <li>Internet access (for the web installer, for sending check-ins, and for updates).</li>
+      <li><strong>No .NET install required</strong> — everything is bundled.</li>
+    </ul>
+    <h3>Web installer (recommended)</h3>
+    <ol>
+      <li>Save the emailed <code>AntarisCheckin-WebSetup.zip</code> and <strong>right-click → Extract All</strong>.</li>
+      <li>Double-click <code>AntarisCheckin-WebSetup.exe</code>.</li>
+      <li>If <strong>SmartScreen</strong> shows "Windows protected your PC", click <strong>More info → Run anyway</strong> (expected for an in-house app).</li>
+      <li>Approve the <strong>User Account Control</strong> prompt.</li>
+      <li>It downloads the latest version, then a progress bar installs it. No questions are asked.</li>
+      <li>The <strong>Settings</strong> window opens automatically — continue to <a href="#configuration">Configuration</a>.</li>
+    </ol>
+    <h3>Full installer (offline)</h3>
+    <p>Copy <code>AntarisCheckin.msi</code> to the PC, double-click (or right-click → <strong>Install</strong>), handle the SmartScreen/UAC prompts as above, and the Settings window opens when done.</p>
+    <h3>What gets installed</h3>
+    <ul>
+      <li><strong>Program files:</strong> <code>C:\Program Files\Antaris Checkin\</code></li>
+      <li><strong>Data, settings, logs:</strong> <code>C:\ProgramData\Antaris Checkin\</code></li>
+      <li>A Windows service <code>AntarisCheckin</code> (auto-start at boot, crash-recovery enabled).</li>
+      <li>A watchdog scheduled task that restarts the service if it's ever found stopped.</li>
+      <li>A Start Menu shortcut: <em>Antaris Check-in Settings</em>.</li>
+    </ul>
+    <div class="callout"><p class="lab">About the "Unknown Publisher" prompt</p><p>The app is signed by Antaris Software with an in-house certificate (not a paid public one), so Windows shows a one-time prompt on first install. This is normal and safe for software received directly from Antaris. Updates after the first install are silent.</p></div>
+    <p>You do <strong>not</strong> reinstall to update — see <a href="#updates">Updates</a>. An installer is only needed for a brand-new PC.</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="scanner">
+    <p class="eyebrow">Scanner &amp; Drivers</p>
+    <h2>Scanner setup and drivers</h2>
+    <p>The app reads the scanner as a <strong>serial (COM) device</strong>. The scanner connects to the PC through the <strong>StarTech ICUSB2321X USB-to-RS232 serial adapter</strong>, which uses a <strong>Texas Instruments TIUSB3410</strong> chipset. Install that adapter's driver once per PC so Windows assigns a <strong>COM port</strong> the app can read.</p>
+    <h3>1. Install the StarTech adapter driver</h3>
+    <p>Driver download (StarTech ICUSB2321X — Texas Instruments TIUSB3410 chipset):</p>
+    <div class="codeblock"><code>https://sgcdn.startech.com/005329/media/sets/Texas_Instruments-TIUSB3410_Drivers/[TIUSB3410]%20USB%20Serial%20Adapter.zip</code></div>
+    <p><a class="breaklink" href="https://sgcdn.startech.com/005329/media/sets/Texas_Instruments-TIUSB3410_Drivers/[TIUSB3410]%20USB%20Serial%20Adapter.zip">Open the driver download &rarr;</a></p>
+    <ol>
+      <li>Download the ZIP and <strong>Extract All</strong> to a findable folder.</li>
+      <li>Plug the StarTech adapter into a USB port.</li>
+      <li>Run the driver installer from the extracted folder and follow the prompts (approve UAC). If there's no installer, use Device Manager → find the adapter → <strong>Update driver → Browse my computer</strong> → point at the extracted folder.</li>
+      <li>Leave the adapter plugged in.</li>
+    </ol>
+    <div class="callout tip"><p class="lab">Tip</p><p>Always use the <strong>same USB port</strong> afterward — a different port can get a different COM number, which would mean updating the configuration.</p></div>
+    <h3>2. Find the COM port number</h3>
+    <ol>
+      <li>Press <strong>Windows&nbsp;+&nbsp;X</strong> → <strong>Device Manager</strong>.</li>
+      <li>Expand <strong>Ports (COM &amp; LPT)</strong>.</li>
+      <li>Find the adapter — typically <strong>"USB Serial Port (COMx)"</strong> or <strong>"TI USB Serial Port (COMx)"</strong>. Note the number, e.g., <code>COM3</code>.</li>
+    </ol>
+    <p>Not sure which entry it is? Unplug it and watch which entry disappears, then plug it back in.</p>
+    <h3>3. Connect and set up the scanner</h3>
+    <ul>
+      <li>Connect the scanner to the adapter (serial/RS-232), and the adapter to USB.</li>
+      <li>The scanner must be in <strong>serial / RS-232 mode</strong> (not keyboard/HID) — usually set with a configuration barcode from the scanner's manual.</li>
+      <li>The scanner must send a <strong>carriage return / line feed (CR/LF) after each barcode</strong> (the "suffix"). This is the default for most serial scanners.</li>
+      <li>The <strong>baud rate</strong> must match between scanner and app. The app defaults to <strong>9600</strong> (the common scanner default).</li>
+    </ul>
+    <h3>4. Verify</h3>
+    <p>After entering the COM port (see <a href="#configuration">Configuration</a>), scan a member barcode. In the Settings window's status panel, <strong>Last check-in</strong> should update and show <span class="pill ok">SUCCESS</span>. If nothing happens, see <a href="#troubleshooting">Troubleshooting → Scanner / COM port</a>.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="configuration">
+    <p class="eyebrow">Configuration</p>
+    <h2>Configuring each PC</h2>
+    <p>Open <strong>Settings</strong> from the Start Menu (<em>Antaris Check-in Settings</em>) or the system-tray icon (right-click → <strong>Open Settings</strong>, or double-click). Configure each PC once; settings save immediately and the service picks them up automatically — no restart needed.</p>
+    <h3>Fields</h3>
+    <p><strong>Connection</strong></p>
+    <ul>
+      <li><strong>COM port</strong> — the port assigned to the StarTech adapter (e.g., <code>COM3</code>). Use <strong>Refresh</strong> to re-scan if you plugged it in after opening the window.</li>
+      <li><strong>Baud rate</strong> — must match the scanner. Default <strong>9600</strong>.</li>
+    </ul>
+    <p><strong>Antaris</strong></p>
+    <ul>
+      <li><strong>Subdomain</strong> — the part before <code>.antaris.ca</code>. For <code>acme.antaris.ca</code>, enter just <code>acme</code> (not the full URL).</li>
+      <li><strong>Location</strong> — the Antaris location name for this facility, exactly as configured in Antaris.</li>
+      <li><strong>Password</strong> — the Antaris API password. Stored <strong>encrypted</strong> on the PC and never written to logs.</li>
+    </ul>
+    <h3>Test buttons</h3>
+    <ul>
+      <li><strong>Test Connection</strong> — checks only that Antaris is <em>reachable</em> at your subdomain (network + subdomain). Does not check password/location.</li>
+      <li><strong>Test Credentials</strong> — checks <strong>subdomain + password + location</strong> together. A success message with a barcode count means all three are correct. Use this to confirm setup.</li>
+    </ul>
+    <p>Click <strong>Save</strong> — the service applies the settings within a second or two.</p>
+    <h3>The Service Status panel</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>State</strong></td><td><span class="pill ok">Running</span> healthy · <span class="pill warn">Offline</span> queuing (can't reach Antaris) · <span class="pill bad">PortError</span> can't open COM port · <span class="pill neu">NoConfig</span> not set up yet · <span class="pill neu">Stopped</span></td></tr>
+        <tr><td><strong>Installed / Latest version</strong></td><td>Version running now vs. latest published. "Up to date" when they match.</td></tr>
+        <tr><td><strong>Last scan</strong></td><td>Time and barcode of the most recent scan.</td></tr>
+        <tr><td><strong>Queue depth</strong></td><td>Check-ins waiting to send (non-zero only when Antaris was unreachable).</td></tr>
+        <tr><td><strong>Last check-in</strong></td><td>Result of the most recent submission: <span class="pill ok">SUCCESS</span> or <span class="pill bad">FAILED</span> with a reason.</td></tr>
+        <tr><td><strong>Last error</strong></td><td>The most recent error, if any.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="daily">
+    <p class="eyebrow">Daily Use</p>
+    <h2>Day-to-day operation</h2>
+    <p>Once configured there is <strong>nothing to do day to day</strong> — the app runs on its own.</p>
+    <h3>Checking members in</h3>
+    <p>Staff scan the member's barcode; the service immediately sends it to Antaris stamped with the scan time. If Antaris accepts it, the visit is recorded. The Settings window does <strong>not</strong> need to be open, and the service runs whether or not anyone is logged in.</p>
+    <h3>If the internet drops</h3>
+    <p>The app is built for this — nothing is lost:</p>
+    <ul>
+      <li>Each scan is <strong>saved to a local queue</strong> with its <strong>original scan time</strong>.</li>
+      <li><strong>Queue depth</strong> shows how many are waiting; the service retries automatically, backing off from ~30 seconds to at most every 30 minutes.</li>
+      <li>When Antaris is reachable again, queued check-ins send <strong>with their original times</strong> and Queue depth returns to 0.</li>
+      <li>The queue survives <strong>PC restarts and power loss</strong>.</li>
+    </ul>
+    <p>There is nothing for staff to do during an outage; it self-heals.</p>
+    <h3>The system-tray icon</h3>
+    <p>Right-click the Antaris icon (bottom-right of the taskbar; click <strong>^</strong> for hidden icons) for: <strong>Open Settings</strong>, <strong>View Log</strong>, <strong>Restart Service</strong>, <strong>Check for updates now</strong>, and <strong>Exit</strong>. Exit closes the tray app only — the background service and check-ins keep running.</p>
+    <div class="callout"><p class="lab">When a check-in fails</p>
+      <p><span class="pill warn">FAILED (could not reach API)</span> — a network/Antaris outage; the scan is queued and sends automatically when the connection returns. No action needed unless it persists.</p>
+      <p><span class="pill bad">FAILED (server rejected)</span> — Antaris answered but didn't accept it; usually a config problem. Run <strong>Test Credentials</strong> and see <a href="#troubleshooting">Troubleshooting</a>.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="updates">
+    <p class="eyebrow">Updates</p>
+    <h2>Automatic updates</h2>
+    <p>Antaris Check-in <strong>updates itself</strong> — you do not reinstall to get new versions.</p>
+    <ul>
+      <li>The service checks for a new version when it starts and about <strong>once an hour</strong>.</li>
+      <li>A new version is <strong>downloaded and verified</strong> (checksum + digital signature) before anything installs. An update that fails verification is discarded.</li>
+      <li>When a verified update is ready, the Settings window shows an <strong>update prompt</strong>.</li>
+    </ul>
+    <h3>The update prompt</h3>
+    <ul>
+      <li><strong>Update now</strong> — installs immediately; a progress bar shows Downloading → Verifying → Installing, then the service and app restart automatically.</li>
+      <li><strong>Remind me later</strong> — postpone to a time within the allowed window.</li>
+    </ul>
+    <div class="callout warn"><p class="lab">Enforcement rules</p><p>Updates <strong>cannot be skipped</strong> and <strong>cannot be postponed beyond the deadline</strong> (at most 24 hours). If the prompt is ignored entirely, the update installs <strong>automatically at the next midnight</strong> — so it never interrupts a busy front desk unexpectedly, but also can't be ignored forever.</p></div>
+    <h3>Checking manually &amp; "restart to apply"</h3>
+    <p>To pull an update immediately, use the <strong>Check for updates</strong> button in Settings or the tray's <strong>Check for updates now</strong>. After an update, if the Settings/tray app was open it will prompt you to <strong>restart the app</strong> so the new screen takes effect — click <strong>Yes</strong>. Check-ins are never interrupted. The status panel shows <strong>Installed</strong> vs <strong>Latest</strong> version (or "Up to date").</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="troubleshooting">
+    <p class="eyebrow">Troubleshooting</p>
+    <h2>Fixing problems</h2>
+    <p>Start in the <strong>Settings</strong> window's status panel — <strong>State</strong>, <strong>Last check-in</strong>, and <strong>Last error</strong> usually point straight at the problem. The logs are the next stop (<a href="#admin">Administration → Logs</a>).</p>
+
+    <h3>Scanner / COM port — scanning does nothing</h3>
+    <ol>
+      <li><strong>Driver installed?</strong> Device Manager → <strong>Ports (COM &amp; LPT)</strong> should list the adapter. Missing or a yellow ⚠ → reinstall the <a href="#scanner">driver</a>.</li>
+      <li><strong>Right COM port?</strong> The Device Manager number must match the <strong>COM port</strong> in Settings. Moved to a different USB port → click <strong>Refresh</strong> and re-select.</li>
+      <li><strong>State: PortError?</strong> Something else holds the port, or it's wrong. Close other serial software, confirm the number, click <strong>Save</strong> (or <strong>Restart Service</strong>).</li>
+      <li><strong>Scanner mode?</strong> Must be serial/RS-232 and send <strong>CR/LF</strong> after each barcode (set with the scanner's config barcodes).</li>
+      <li><strong>Baud mismatch?</strong> If scans are garbled or absent, match the app's <strong>Baud rate</strong> to the scanner (default 9600).</li>
+    </ol>
+
+    <h3>Check-ins not appearing in Antaris</h3>
+    <ol>
+      <li>Run <strong>Test Credentials</strong> — "Credentials OK" means subdomain, password, and location are correct; a failure names the field to fix.</li>
+      <li>After a scan, read <strong>Last check-in</strong>: <span class="pill ok">SUCCESS</span> but not visible in Antaris → confirm the <strong>location</strong> name matches exactly. <span class="pill bad">FAILED (server rejected)</span> → re-run Test Credentials.</li>
+      <li>Open the <a href="#admin">log</a> and find the <code>CHECKIN</code> line for the barcode — it records the exact request sent and the <strong>raw response from Antaris</strong>.</li>
+    </ol>
+
+    <h3>"Could not reach Antaris" / Offline</h3>
+    <p>State <span class="pill warn">Offline</span> with Queue depth climbing means the PC can't reach <code>*.antaris.ca</code>. Check internet/firewall. <strong>No check-ins are lost</strong> — they queue and send when the connection returns. Confirm reachability with <strong>Test Connection</strong>; if the internet is fine, a firewall/web filter may be blocking <code>https://&lt;subdomain&gt;.antaris.ca</code>.</p>
+
+    <h3>The service isn't running</h3>
+    <ol>
+      <li>Tray icon → <strong>Restart Service</strong> (approve the admin prompt). If it says it needs admin, right-click the Start Menu shortcut → <strong>Run as administrator</strong>.</li>
+      <li>Or, in an admin prompt: <code>sc start AntarisCheckin</code></li>
+      <li>The service auto-starts at boot, restarts on failure, and a watchdog restarts it every few minutes — so a stopped service should self-heal within minutes. If it keeps stopping, check the log and contact Antaris.</li>
+    </ol>
+
+    <h3>Updates</h3>
+    <p>A prompt that keeps reappearing for an already-installed version is resolved in current versions — make sure the tray app itself was restarted after the update ("restart to apply"); confirm <strong>Installed</strong> equals <strong>Latest</strong>. If an update won't install, check the newest <code>msi-install-*.log</code> in the log folder, or install the latest manually with the full MSI.</p>
+
+    <div class="callout"><p class="lab">Gathering info for support</p><p>Send Antaris: the <strong>State / Last check-in / Last error</strong> text, the <strong>Installed version</strong>, and <code>C:\ProgramData\Antaris Checkin\logs\antaris.log</code> (tray → <strong>View Log</strong>) plus the newest <code>msi-install-*.log</code> if it's an update problem.</p></div>
+  </section>
+
+  <!-- 8 -->
+  <section id="admin">
+    <p class="eyebrow">Administration</p>
+    <h2>For IT / admins</h2>
+    <h3>The Windows service</h3>
+    <p>Service name <code>AntarisCheckin</code> (runs as LocalSystem, Automatic start). Manage from an admin prompt:</p>
+    <div class="codeblock"><code>sc query    AntarisCheckin
+sc start    AntarisCheckin
+sc stop     AntarisCheckin
+sc qfailure AntarisCheckin</code></div>
+    <h3>Uptime mechanisms</h3>
+    <p>On startup the service ensures <strong>SCM recovery actions</strong> (Windows restarts it within seconds if it crashes) and a <strong>watchdog scheduled task</strong> ("AntarisCheckin Watchdog", every 5 minutes) that starts it if found stopped. A stopped service recovers on its own within minutes, even with no one logged in.</p>
+    <h3>File locations</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Program files</td><td><code>C:\Program Files\Antaris Checkin\</code></td></tr>
+        <tr><td>Settings</td><td><code>…\ProgramData\Antaris Checkin\config.json</code></td></tr>
+        <tr><td>Offline queue + history</td><td><code>…\ProgramData\Antaris Checkin\queue.db</code></td></tr>
+        <tr><td>Live status</td><td><code>…\ProgramData\Antaris Checkin\status.json</code></td></tr>
+        <tr><td>Logs</td><td><code>…\ProgramData\Antaris Checkin\logs\</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The password in <code>config.json</code> is encrypted (Windows DPAPI, machine scope) — never stored or logged in plain text.</p>
+    <h3>Logs</h3>
+    <ul>
+      <li><code>logs\antaris.log</code> — the main log: service start/stop, config reloads, COM activity, and <strong>one line per check-in</strong> with the barcode, the request sent, the result, and (on failure) the <strong>raw Antaris response</strong>. Capped at <strong>25&nbsp;MB</strong> with rollover.</li>
+      <li><code>logs\msi-install-&lt;version&gt;.log</code> — a detailed installer log written each time an update installs.</li>
+      <li>Quickest way to open the folder: tray icon → <strong>View Log</strong>.</li>
+    </ul>
+    <h3>Distribution &amp; uninstall</h3>
+    <p>Updates are delivered automatically from Antaris's private release feed — installed PCs pull new versions on their own. For a new PC, distribute an installer (the small <code>WebSetup</code> or the full MSI). To uninstall: <strong>Settings → Apps → Installed apps → Antaris Check-in → Uninstall</strong> (removes program files, the service, and the watchdog task). Data in <code>C:\ProgramData\Antaris Checkin\</code> is left in place by design so a reinstall doesn't lose a pending queue; delete it manually for a fully clean removal.</p>
+    <h3>Privacy / security</h3>
+    <p>Outbound only: the app connects out to <code>https://&lt;subdomain&gt;.antaris.ca</code> (check-ins) and to Antaris's private release feed (updates). No inbound ports are opened. The API password is encrypted at rest; the update download credential is read-only and limited to release binaries.</p>
+  </section>
+
+  <hr>
+  <p style="color:var(--muted);font-size:13px">Antaris Check-in — operator &amp; installer documentation. The same content is maintained in the project repository wikis.</p>
+</div>
+</main>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+    if (!('IntersectionObserver' in window)) return;
+    var current = null;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          if (current) current.classList.remove('active');
+          var a = map[e.target.id];
+          if (a){ a.classList.add('active'); current = a; }
+        }
+      });
+    }, { rootMargin: '-10% 0px -75% 0px', threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+  })();
+</script>
+
+</body>
+</html>
+
